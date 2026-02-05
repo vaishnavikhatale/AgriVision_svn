@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Prediction History</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;height:100vh;
+  background:linear-gradient(135deg,#1b5e20,#66bb6a);
+  display:flex;justify-content:center;align-items:center;
+  font-family:'Segoe UI',sans-serif;color:white;
+}
+.card{
+  background:rgba(255,255,255,0.2);
+  padding:40px;border-radius:30px;
+  width:520px;max-height:85vh;
+  overflow-y:auto;text-align:center;
+}
+ul{list-style:none;padding:0;margin-top:15px;text-align:left;}
+li{background:rgba(255,255,255,0.2);margin:8px 0;padding:10px;border-radius:10px;font-size:14px;}
+a{
+  display:inline-block;margin-top:15px;
+  padding:10px 25px;background:white;
+  color:#2e7d32;border-radius:20px;
+  text-decoration:none;font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h1>🌾 Prediction History</h1>
+<ul id="history"></ul>
+<a href="crop.html">Predict Again</a>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy }
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+// 🔥 Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyAsNWKU87eGDfSxPGcB25klxCEfHZCEdbs",
+  authDomain: "crop-14731.firebaseapp.com",
+  projectId: "crop-14731"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Fetch history
+const q = query(collection(db,"predictions"), orderBy("createdAt","desc"));
+const snap = await getDocs(q);
+
+snap.forEach(doc=>{
+  const d = doc.data();
+  const li = document.createElement("li");
+  li.innerHTML = `
+    <b>🌾 Crop:</b> ${d.crop}<br>
+    🌡 Temp:${d.temperature}°C |
+    💧 Rain:${d.rainfall}mm |
+    💦 Humidity:${d.humidity}%<br>
+    🧪 pH:${d.ph} |
+    N:${d.N} P:${d.P} K:${d.K}
+  `;
+  document.getElementById("history").appendChild(li);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Profile | CSA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background: linear-gradient(135deg, #1b5e20, #6fbf73);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#ffffff;
+}
+
+.profile-card{
+    width:340px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(6px);
+    border-radius:24px;
+    padding:35px 30px;
+    text-align:center;
+}
+
+/* Profile Image */
+.profile-img{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    object-fit:cover;
+    margin-bottom:12px;
+    border:3px solid rgba(255,255,255,0.4);
+}
+
+.upload{
+    font-size:13px;
+    color:#eaf7ec;
+    cursor:pointer;
+    margin-bottom:15px;
+    display:inline-block;
+}
+
+input[type="file"]{
+    display:none;
+}
+
+/* Name & Email */
+.name{
+    font-size:22px;
+    font-weight:600;
+}
+
+.email{
+    font-size:14px;
+    color:#eaf7ec;
+    margin-bottom:25px;
+}
+
+/* Buttons */
+.action-btn{
+    width:100%;
+    padding:13px;
+    margin:8px 0;
+    border:none;
+    border-radius:30px;
+    font-size:15px;
+    cursor:pointer;
+    background:#ffffff;
+    color:#1b5e20;
+    transition:0.3s;
+}
+
+.action-btn:hover{
+    background:#c8e6c9;
+}
+
+.logout{
+    background:#e57373;
+    color:#ffffff;
+}
+
+.logout:hover{
+    background:#ef5350;
+}
+</style>
+</head>
+
+<body>
+
+<div class="profile-card">
+
+    <!-- Profile Image -->
+    <img src="https://via.placeholder.com/90" id="profileImg" class="profile-img">
+    <label class="upload">
+        Change photo
+        <input type="file" id="photoUpload">
+    </label>
+
+    <!-- User Info -->
+    <div class="name" id="name">User Name</div>
+    <div class="email" id="email">user@email.com</div>
+
+    <!-- 4 OPTIONS -->
+    <button class="action-btn" onclick="window.location.href='index.html'">
+        Dashboard
+    </button>
+
+    <button class="action-btn" onclick="window.location.href='crop.html'">
+        Crop Recommendation
+    </button>
+
+    <button class="action-btn" onclick="window.location.href='irrigation.html'">
+        Smart Irrigation
+    </button>
+
+    <button class="action-btn logout" id="logoutBtn">
+        Logout
+    </button>
+</div>
+
+<!-- 🔥 FIREBASE SCRIPT -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut, updateProfile }
+    from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL }
+    from "https://www.gstatic.com/firebasejs/12.8.0/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAsNWKU87eGDfSxPGcB25klxCEfHZCEdbs",
+    authDomain: "crop-14731.firebaseapp.com",
+    projectId: "crop-14731",
+    storageBucket: "crop-14731.firebasestorage.app",
+    messagingSenderId: "388882230742",
+    appId: "1:388882230742:web:4e342d526f4f8916c00877"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const storage = getStorage(app);
+
+  // Load user
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    document.getElementById("name").innerText =
+        user.displayName || "User";
+    document.getElementById("email").innerText =
+        user.email;
+
+    if (user.photoURL) {
+        document.getElementById("profileImg").src = user.photoURL;
+    }
+  });
+
+  // Upload profile photo
+  document.getElementById("photoUpload").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const storageRef = ref(storage, "profilePhotos/" + auth.currentUser.uid);
+    uploadBytes(storageRef, file).then(() => {
+        getDownloadURL(storageRef).then((url) => {
+            updateProfile(auth.currentUser, { photoURL: url });
+            document.getElementById("profileImg").src = url;
+        });
+    });
+  });
+
+  // Logout
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    signOut(auth).then(() => {
+        window.location.href = "login.html";
+    });
+  });
+</script>
+
+</body>
+</html>

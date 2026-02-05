@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | AgriVision</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;padding:0;box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
+}
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#0f3d2e,#4caf50);
+  display:flex;justify-content:center;align-items:center;
+  color:#fff;
+}
+.card{
+  width:380px;
+  background:rgba(255,255,255,0.18);
+  backdrop-filter:blur(10px);
+  border-radius:26px;
+  padding:40px 30px;
+  text-align:center;
+}
+.card h1{margin-bottom:8px;}
+.card p{font-size:14px;opacity:0.9;margin-bottom:22px;}
+input{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:none;
+  border-radius:12px;
+  outline:none;
+}
+button{
+  width:100%;
+  padding:13px;
+  margin-top:10px;
+  border:none;
+  border-radius:30px;
+  font-size:15px;
+  cursor:pointer;
+}
+.user-btn{background:#fff;color:#1b5e20;}
+.user-btn:hover{background:#c8e6c9;}
+.admin-btn{background:#2e7d32;color:#fff;}
+.admin-btn:hover{background:#1b5e20;}
+.links{margin-top:15px;font-size:13px;}
+.links a{color:#fff;text-decoration:none;font-weight:600;}
+.links a:hover{text-decoration:underline;}
+.note{font-size:12px;opacity:0.8;margin-top:10px;}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>🌱 AgriVision Login</h1>
+  <p>Access your smart farming dashboard</p>
+
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+
+  <button class="user-btn" onclick="userLogin()">User Login</button>
+  <button class="admin-btn" onclick="adminLogin()">Admin Login</button>
+
+  <div class="links">
+    <p>Don’t have an account? <a href="signup.html">Sign up</a></p>
+    <p><a href="forgot.html">Forgot Password?</a></p>
+  </div>
+
+  <div class="note">
+    * Admin login is only for demonstration
+  </div>
+</div>
+
+<!-- 🔥 FIREBASE -->
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword }
+from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+import { getFirestore, doc, getDoc }
+from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAsNWKU87eGDfSxPGcB25klxCEfHZCEdbs",
+  authDomain: "crop-14731.firebaseapp.com",
+  projectId: "crop-14731",
+  storageBucket: "crop-14731.firebasestorage.app",
+  messagingSenderId: "388882230742",
+  appId: "1:388882230742:web:4e342d526f4f8916c00877"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* 🔐 USER LOGIN */
+window.userLogin = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    alert("Please enter email and password");
+    return;
+  }
+
+  try{
+    const cred = await signInWithEmailAndPassword(auth,email,password);
+    const snap = await getDoc(doc(db,"users",cred.user.uid));
+
+    if(snap.exists()){
+      const role = snap.data().role;
+      if(role === "Admin") location.href="admin.html";
+      else location.href="index.html";
+    }else{
+      alert("User record not found");
+    }
+
+  }catch(err){
+    alert(err.message);
+  }
+};
+
+/* 🔑 ADMIN LOGIN (HARDCODED DEMO) */
+const ADMIN_EMAIL="admin@gmail.com";
+const ADMIN_PASSWORD="admin123";
+
+window.adminLogin = () => {
+  const email=document.getElementById("email").value;
+  const password=document.getElementById("password").value;
+
+  if(email===ADMIN_EMAIL && password===ADMIN_PASSWORD){
+    alert("Admin Login Successful");
+    location.href="admin.html";
+  }else{
+    alert("Invalid Admin Credentials");
+  }
+};
+</script>
+
+</body>
+</html>

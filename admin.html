@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AgriVision | Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#0f3d2e,#4caf50);
+  color:#fff;
+}
+header{
+  padding:22px 50px;
+  font-size:26px;
+  font-weight:600;
+}
+.container{padding:20px 50px 40px;}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:25px;
+  margin-bottom:35px;
+}
+.card{
+  padding:28px;
+  border-radius:22px;
+  background:linear-gradient(135deg,#ffffff33,#ffffff11);
+  backdrop-filter:blur(8px);
+}
+.card h1{font-size:38px;}
+.card p{font-size:14px;opacity:.9;}
+
+.panel{
+  background:linear-gradient(135deg,#ffffff33,#ffffff11);
+  backdrop-filter:blur(8px);
+  border-radius:22px;
+  padding:25px;
+  margin-bottom:35px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  padding:14px;
+  font-size:14px;
+  text-align:left;
+}
+th{background:rgba(0,0,0,0.25);}
+tr:hover{background:rgba(255,255,255,0.15);}
+
+.logout{
+  padding:12px 26px;
+  border:none;
+  border-radius:25px;
+  background:#ef5350;
+  color:#fff;
+  cursor:pointer;
+}
+.logout:hover{background:#e53935;}
+</style>
+</head>
+
+<body>
+
+<header>🌱 AgriVision — Admin Dashboard</header>
+
+<div class="container">
+
+<!-- STATS -->
+<div class="stats">
+  <div class="card">
+    <h1 id="totalUsers">0</h1>
+    <p>Total Users</p>
+  </div>
+  <div class="card">
+    <h1 id="totalPredictions">0</h1>
+    <p>Total Predictions</p>
+  </div>
+  <div class="card">
+    <h1>ML</h1>
+    <p>Model: Random Forest</p>
+  </div>
+</div>
+
+<!-- CHART -->
+<div class="panel">
+  <h3>🌾 Crop Popularity</h3>
+  <canvas id="cropChart" height="120"></canvas>
+</div>
+
+<!-- USER TABLE -->
+<div class="panel">
+  <h3>User Activity</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Email</th>
+        <th>Total Predictions</th>
+        <th>Last Crop</th>
+      </tr>
+    </thead>
+    <tbody id="userTable"></tbody>
+  </table>
+</div>
+
+<button class="logout" onclick="location.href='login.html'">Logout</button>
+
+</div>
+
+<!-- 🔥 FIREBASE -->
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import { getFirestore, collection, getDocs }
+from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAsNWKU87eGDfSxPGcB25klxCEfHZCEdbs",
+  authDomain: "crop-14731.firebaseapp.com",
+  projectId: "crop-14731"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// LOAD USERS
+const usersSnap = await getDocs(collection(db,"users"));
+document.getElementById("totalUsers").innerText = usersSnap.size;
+
+// LOAD PREDICTIONS
+const predSnap = await getDocs(collection(db,"predictions"));
+document.getElementById("totalPredictions").innerText = predSnap.size;
+
+// ANALYTICS
+let cropCount = {};
+let userStats = {};
+
+predSnap.forEach(doc=>{
+  const d = doc.data();
+  cropCount[d.crop] = (cropCount[d.crop]||0)+1;
+
+  if(!userStats[d.email]){
+    userStats[d.email] = {count:0,lastCrop:""};
+  }
+  userStats[d.email].count++;
+  userStats[d.email].lastCrop = d.crop;
+});
+
+// USER TABLE
+let tableHTML="";
+Object.keys(userStats).forEach(email=>{
+  tableHTML += `
+    <tr>
+      <td>${email}</td>
+      <td>${userStats[email].count}</td>
+      <td>${userStats[email].lastCrop}</td>
+    </tr>
+  `;
+});
+document.getElementById("userTable").innerHTML = tableHTML;
+
+// CHART
+const ctx = document.getElementById("cropChart");
+new Chart(ctx,{
+  type:'bar',
+  data:{
+    labels:Object.keys(cropCount),
+    datasets:[{
+      label:'Predictions',
+      data:Object.values(cropCount),
+      backgroundColor:'#81c784'
+    }]
+  },
+  options:{
+    plugins:{legend:{display:false}},
+    scales:{y:{beginAtZero:true}}
+  }
+});
+</script>
+
+</body>
+</html>

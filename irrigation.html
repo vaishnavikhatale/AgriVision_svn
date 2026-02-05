@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Irrigation | AgriVision</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#1b5e20,#4caf50);
+    color:#ffffff;
+}
+
+/* 🔝 NAVBAR */
+nav{
+    position:fixed;
+    top:0;
+    width:100%;
+    padding:18px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(0,0,0,0.25);
+    backdrop-filter:blur(6px);
+}
+
+nav h2{
+    font-size:22px;
+}
+
+nav a{
+    color:#ffffff;
+    text-decoration:none;
+    font-size:15px;
+    padding:8px 20px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.2);
+    transition:0.3s;
+}
+
+nav a:hover{
+    background:#c8e6c9;
+    color:#1b5e20;
+}
+
+/* MAIN */
+.container{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding-top:80px;
+}
+
+.card{
+    width:420px;
+    background:rgba(255,255,255,0.18);
+    backdrop-filter:blur(10px);
+    border-radius:25px;
+    padding:40px;
+    text-align:center;
+}
+
+.card h1{
+    margin-bottom:25px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:25px;
+    outline:none;
+    font-size:14px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    border:none;
+    border-radius:30px;
+    font-size:16px;
+    cursor:pointer;
+    background:#ffffff;
+    color:#1b5e20;
+}
+
+button:hover{
+    background:#c8e6c9;
+}
+
+.result{
+    margin-top:25px;
+    font-size:18px;
+    animation:fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0}
+    to{opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔝 NAVBAR -->
+<nav>
+    <h2>AgriVision</h2>
+    <a href="index.html">🏠 Home</a>
+</nav>
+
+<div class="container">
+
+<div class="card">
+    <h1>Smart Irrigation</h1>
+
+    <!-- INPUTS -->
+    <input type="text" id="crop" placeholder="Crop Name (Rice/Wheat)">
+    <input type="number" id="soil" placeholder="Soil Moisture (%)">
+    <input type="number" id="temp" placeholder="Temperature (°C)">
+    <input type="number" id="humidity" placeholder="Humidity (%)">
+    <input type="number" id="rain" placeholder="Rainfall (mm)">
+
+    <button onclick="checkIrrigation()">Check Irrigation</button>
+
+    <!-- RESULT -->
+    <div class="result">
+        🌱 Crop: <b id="cropResult">---</b><br>
+        💧 Irrigation: <b id="irrigationResult">---</b>
+    </div>
+</div>
+
+</div>
+
+<script>
+/* Crop Encoding */
+function encodeCrop(crop){
+    crop = crop.toLowerCase();
+    if(crop === "rice") return 0;
+    if(crop === "wheat") return 1;
+    if(crop === "cotton") return 2;
+    if(crop === "soybean") return 3;
+    return -1;
+}
+
+async function checkIrrigation(){
+
+    const cropName = document.getElementById("crop").value.trim();
+    const cropEncoded = encodeCrop(cropName);
+
+    if(cropEncoded === -1){
+        alert("Invalid crop name (Rice, Wheat, Cotton, Soybean)");
+        return;
+    }
+
+    const soil = document.getElementById("soil").value;
+    const temp = document.getElementById("temp").value;
+    const humidity = document.getElementById("humidity").value;
+    const rain = document.getElementById("rain").value;
+
+    if(!soil || !temp || !humidity || !rain){
+        alert("Please fill all fields");
+        return;
+    }
+
+    try{
+        const response = await fetch("http://127.0.0.1:5000/predict-irrigation",{
+            method:"POST",
+            headers:{ "Content-Type":"application/json" },
+            body: JSON.stringify({
+                crop: cropEncoded,
+                crop_name: cropName,
+                soil_moisture: soil,
+                temperature: temp,
+                humidity: humidity,
+                rainfall: rain
+            })
+        });
+
+        const result = await response.json();
+
+        if(result.success){
+            document.getElementById("cropResult").innerText = result.crop_name;
+            document.getElementById("irrigationResult").innerText = result.irrigation;
+        }else{
+            alert(result.error);
+        }
+
+    }catch(err){
+        alert("Flask server not running");
+        console.log(err);
+    }
+}
+</script>
+
+</body>
+</html>

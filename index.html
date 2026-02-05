@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Climate-Smart Agriculture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+
+/* Background */
+body{
+    background: linear-gradient(135deg, #1b5e20, #6fbf73);
+    min-height:100vh;
+    color:#ffffff;
+}
+
+/* Navbar */
+nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 60px;
+}
+
+nav h2{
+    font-size:22px;
+    font-weight:600;
+}
+
+nav a{
+    color:#ffffff;
+    text-decoration:none;
+    margin-left:22px;
+    font-size:15px;
+    opacity:0.9;
+}
+
+nav a:hover{
+    opacity:1;
+}
+
+select{
+    padding:6px 10px;
+    border-radius:6px;
+    border:none;
+    margin-left:15px;
+}
+
+/* Profile Icon */
+.profile-icon{
+    margin-left:18px;
+    font-size:20px;
+    background:rgba(255,255,255,0.25);
+    padding:6px 10px;
+    border-radius:50%;
+    cursor:pointer;
+    transition:0.3s;
+    text-decoration:none;
+    color:white;
+}
+
+.profile-icon:hover{
+    background:#c8e6c9;
+    color:#1b5e20;
+}
+
+/* Hero Section */
+.hero{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    height:75vh;
+}
+
+.hero h1{
+    font-size:46px;
+    margin-bottom:18px;
+    font-weight:600;
+}
+
+.hero p{
+    font-size:18px;
+    max-width:620px;
+    margin-bottom:35px;
+    color:#eaf7ec;
+    line-height:1.6;
+}
+
+.hero button{
+    padding:14px 34px;
+    font-size:17px;
+    border:none;
+    border-radius:30px;
+    background:#ffffff;
+    color:#1b5e20;
+    cursor:pointer;
+    transition:all 0.3s ease;
+}
+
+.hero button:hover{
+    transform:scale(1.08);
+    background:#c8e6c9;
+}
+
+/* Cards */
+.cards{
+    display:flex;
+    justify-content:center;
+    gap:28px;
+    padding:30px 40px 50px;
+    flex-wrap:wrap;
+}
+
+.card{
+    background:rgba(255,255,255,0.18);
+    backdrop-filter:blur(6px);
+    padding:26px;
+    width:250px;
+    border-radius:18px;
+    text-align:center;
+    transition:transform 0.35s, box-shadow 0.35s;
+}
+
+.card:hover{
+    transform:translateY(-12px);
+    box-shadow:0 12px 30px rgba(0,0,0,0.25);
+}
+
+.card h3{
+    margin-bottom:12px;
+    font-size:20px;
+}
+
+.card p{
+    font-size:14px;
+    color:#eaf7ec;
+    line-height:1.5;
+}
+
+/* Footer */
+footer{
+    text-align:center;
+    padding:15px;
+    background:rgba(0,0,0,0.15);
+    font-size:14px;
+}
+
+/* Responsive */
+@media(max-width:768px){
+    nav{
+        padding:15px 25px;
+    }
+
+    .hero h1{
+        font-size:34px;
+    }
+
+    .hero p{
+        font-size:16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav>
+    <h2>🌱AgriVision</h2>
+    <div>
+        <a href="index.html">Home</a>
+        <a href="crop.html">Crop</a>
+        <a href="irrigation.html">Irrigation</a>
+        <a href="about.html">About</a>
+
+        <!-- Profile Icon -->
+        <a href="profile.html" class="profile-icon" title="Profile">
+            👤
+        </a>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <h1>Climate-Smart Agriculture</h1>
+    <p>
+        Smart farming solution that helps farmers choose the right crop
+        and irrigation method based on climate and soil conditions.
+    </p>
+
+    <button onclick="window.location.href='crop.html'">
+        Get Started
+    </button>
+</section>
+
+<!-- Feature Cards -->
+<section class="cards">
+    <div class="card">
+        <h3>🌾 Crop Recommendation</h3>
+        <p>
+            Suggests suitable crops based on soil nutrients and climate data.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>💧 Smart Irrigation</h3>
+        <p>
+            Optimizes water usage using climate and moisture conditions.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>🌍 Sustainable Farming</h3>
+        <p>
+            Supports eco-friendly and climate-resilient agriculture.
+        </p>
+    </div>
+</section>
+
+
+
+</body>
+</html>
